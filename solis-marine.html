@@ -1,0 +1,1295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Solis Marine — Silent Electric Day-Yacht Charters, Mallorca</title>
+  <meta name="description" content="Private zero-emission electric day-yacht charters departing Port de Sóller along Mallorca's Tramuntana coast." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --canvas: #f8fafc;
+      --surface: #edf2f6;
+      --sand: #ece6db;
+      --navy: #0d243c;
+      --navy-soft: #1c3a59;
+      --sea: #14637b;
+      --sea-light: #e2f1f5;
+      --coral: #b85231;
+      --coral-hover: #9a4225;
+      --muted: #4b5f71;
+      --border: #d5dfe8;
+      --white: #ffffff;
+      --font-display: 'Cormorant Garamond', Georgia, serif;
+      --font-body: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--canvas);
+      color: var(--navy);
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.58;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    img { display: block; max-width: 100%; }
+    button, input { font: inherit; color: inherit; }
+    a { color: inherit; text-decoration: none; }
+
+    :focus-visible {
+      outline: 2px solid var(--sea);
+      outline-offset: 3px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(248, 250, 252, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar-inner {
+      min-height: 70px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-display);
+      font-size: 27px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+    }
+    .harbor-tag {
+      font-family: var(--font-body);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--sea);
+      background: var(--sea-light);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+    }
+    .nav-links a {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+    .nav-links a:hover { color: var(--navy); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 22px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, transform 160ms var(--ease);
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-coral {
+      background: var(--coral);
+      color: var(--white);
+    }
+    .btn-coral:hover { background: var(--coral-hover); }
+    .btn-navy {
+      background: var(--navy);
+      color: var(--white);
+    }
+    .btn-navy:hover { background: var(--navy-soft); }
+    .btn-outline {
+      background: transparent;
+      border-color: var(--navy);
+      color: var(--navy);
+    }
+    .btn-outline:hover {
+      background: var(--navy);
+      color: var(--white);
+    }
+
+    /* Coastal Hero */
+    .hero-wrap {
+      padding: 24px 0 40px;
+    }
+    .hero-card {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      min-height: 540px;
+      display: flex;
+      align-items: flex-end;
+      background: var(--navy);
+    }
+    .hero-card img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 54%;
+    }
+    .hero-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        180deg,
+        rgba(13, 36, 60, 0.08) 0%,
+        rgba(13, 36, 60, 0.25) 48%,
+        rgba(13, 36, 60, 0.84) 100%
+      );
+    }
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      padding: 44px 44px 40px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
+      gap: 28px;
+      align-items: end;
+      color: var(--white);
+    }
+    .hero-title {
+      margin: 0 0 14px;
+      font-family: var(--font-display);
+      font-size: clamp(42px, 5.6vw, 72px);
+      font-weight: 500;
+      line-height: 0.98;
+      letter-spacing: -0.01em;
+    }
+    .hero-sub {
+      margin: 0;
+      max-width: 48ch;
+      font-size: 16px;
+      color: rgba(255, 255, 255, 0.88);
+    }
+    .hero-cta-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 12px;
+    }
+    .hero-facts {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 16px;
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.86);
+    }
+
+    /* Value Bar */
+    .trust-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 20px;
+    }
+    .trust-cell {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+    }
+    .trust-cell strong {
+      display: block;
+      font-size: 15px;
+      margin-bottom: 2px;
+    }
+    .trust-cell span {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    section { padding: 68px 0; }
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 20px;
+      margin-bottom: 34px;
+    }
+    .section-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: clamp(34px, 4.2vw, 52px);
+      font-weight: 500;
+      line-height: 1.04;
+    }
+    .section-sub {
+      margin: 0;
+      max-width: 48ch;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    /* Route Explorer */
+    .route-section {
+      background: var(--white);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+    .route-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.85fr);
+      gap: 32px;
+      align-items: stretch;
+    }
+    .chart-shell {
+      background: #e7f1f6;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+    .chart-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 10px;
+      background: #d7ebf3;
+    }
+    .cove-selector-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .cove-pill {
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--white);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
+    }
+    .cove-pill[aria-pressed="true"] {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: var(--white);
+    }
+
+    .cove-brief {
+      background: var(--canvas);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .cove-brief h3 {
+      margin: 0 0 8px;
+      font-family: var(--font-display);
+      font-size: 36px;
+      font-weight: 500;
+      line-height: 1.05;
+    }
+    .cove-brief p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+    .cove-stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      padding: 18px 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      margin: 0;
+    }
+    .cove-stats dt { font-size: 12px; color: var(--muted); }
+    .cove-stats dd {
+      margin: 2px 0 0;
+      font-size: 16px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+    .cove-tip {
+      background: var(--sand);
+      padding: 14px 16px;
+      border-radius: 10px;
+      font-size: 14px;
+    }
+
+    /* Charter Builder */
+    .builder-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+      gap: 32px;
+      align-items: start;
+    }
+    .builder-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .step-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 24px 26px;
+    }
+    .step-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .step-head h3 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 600;
+    }
+    .step-num {
+      font-size: 13px;
+      color: var(--sea);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vessel-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .select-tile {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      background: var(--canvas);
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 160ms ease, background-color 160ms ease;
+    }
+    .select-tile[aria-pressed="true"] {
+      border-color: var(--sea);
+      background: var(--sea-light);
+    }
+    .tile-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .tile-title { font-weight: 600; font-size: 15px; }
+    .tile-price { font-weight: 600; font-size: 14px; color: var(--sea); font-variant-numeric: tabular-nums; }
+    .tile-meta { font-size: 13px; color: var(--muted); }
+
+    .duration-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .inline-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .step-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--white);
+      font-size: 18px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .step-btn:hover { border-color: var(--navy); }
+    .guest-val {
+      min-width: 28px;
+      text-align: center;
+      font-weight: 600;
+      font-size: 17px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .slot-chip {
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--canvas);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      font-variant-numeric: tabular-nums;
+    }
+    .slot-chip[aria-pressed="true"] {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: var(--white);
+    }
+
+    .extras-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .extra-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--canvas);
+      cursor: pointer;
+      text-align: left;
+    }
+    .extra-item[aria-pressed="true"] {
+      border-color: var(--sea);
+      background: var(--sea-light);
+    }
+    .extra-left { display: flex; align-items: center; gap: 12px; }
+    .check-box {
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      border: 1.5px solid var(--muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: var(--white);
+    }
+    .extra-item[aria-pressed="true"] .check-box {
+      background: var(--sea);
+      border-color: var(--sea);
+      color: var(--white);
+    }
+
+    /* Sticky Summary Panel */
+    .summary-card {
+      position: sticky;
+      top: 94px;
+      background: var(--navy);
+      color: var(--white);
+      border-radius: 16px;
+      padding: 28px;
+    }
+    .summary-card h3 {
+      margin: 0 0 4px;
+      font-family: var(--font-display);
+      font-size: 32px;
+      font-weight: 500;
+    }
+    .summary-sub {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.72);
+      margin-bottom: 20px;
+    }
+    .summary-lines {
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 16px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 14px;
+    }
+    .sum-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .sum-row span:first-child { color: rgba(255, 255, 255, 0.76); }
+    .sum-row strong { font-variant-numeric: tabular-nums; font-weight: 600; }
+    .sum-total {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 18px 0 22px;
+    }
+    .sum-total-price {
+      font-family: var(--font-display);
+      font-size: 40px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      line-height: 1;
+    }
+    .sum-note {
+      margin-top: 12px;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.72);
+      text-align: center;
+    }
+
+    /* Booking Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(13, 36, 60, 0.54);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 70;
+    }
+    .modal-backdrop[data-open="true"] { display: flex; }
+    .modal-dialog {
+      width: min(500px, 100%);
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--white);
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 24px 64px rgba(13, 36, 60, 0.25);
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .modal-head h3 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 30px;
+      font-weight: 500;
+    }
+    .modal-close {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--canvas);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-recap {
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-size: 14px;
+      margin-bottom: 18px;
+    }
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .field input {
+      width: 100%;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .err {
+      display: none;
+      font-size: 12px;
+      color: #a62626;
+      margin-top: 5px;
+    }
+    .err[data-visible="true"] { display: block; }
+    .ticket-box {
+      display: none;
+      background: var(--sea-light);
+      border: 1px solid var(--sea);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .ticket-box[data-visible="true"] { display: block; }
+
+    /* Mobile Sticky Booking Bar */
+    .mobile-bar {
+      display: none;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 50;
+      background: var(--navy);
+      color: var(--white);
+      padding: 12px 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.16);
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .mobile-bar-price {
+      font-size: 19px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+    .mobile-bar-meta {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.74);
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 40px 0 64px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 960px) {
+      .hero-content, .route-grid, .builder-grid { grid-template-columns: 1fr; }
+      .hero-cta-stack { align-items: flex-start; }
+      .hero-facts { justify-content: flex-start; }
+      .trust-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .summary-card { position: static; }
+    }
+
+    @media (max-width: 680px) {
+      .nav-links, .harbor-tag { display: none; }
+      .hero-card { min-height: 460px; }
+      .hero-content { padding: 26px 22px; }
+      .trust-strip, .vessel-grid, .duration-row { grid-template-columns: 1fr; }
+      section { padding: 48px 0; }
+      .mobile-bar { display: flex; }
+      body { padding-bottom: 76px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div style="display:flex;align-items:center;gap:12px;">
+        <a href="#top" class="brand">Solis Marine</a>
+        <span class="harbor-tag">Port de Sóller · Mallorca</span>
+      </div>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#routes">Coastal routes</a>
+        <a href="#charter">Charter builder</a>
+      </nav>
+      <a href="#charter" class="btn btn-coral">Reserve charter</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <div class="container hero-wrap">
+      <div class="hero-card">
+        <img src="./solis-marine-hero.jpg" alt="Minimalist white and teak Solis electric day-yacht anchored in turquoise Mallorcan cove beside sunlit limestone cliffs" />
+        <div class="hero-scrim" aria-hidden="true"></div>
+        <div class="hero-content">
+          <div>
+            <h1 class="hero-title">Silent electric cruising along the Tramuntana coast.</h1>
+            <p class="hero-sub">Glide into Mallorca’s protected turquoise coves with zero engine noise, zero diesel fumes, and a local skipper who knows every anchorage.</p>
+          </div>
+          <div class="hero-cta-stack">
+            <a href="#charter" class="btn btn-coral" style="min-height:48px;padding:0 28px;">Build your charter</a>
+            <div class="hero-facts">
+              <span>100% electric fleet</span>
+              <span>Licensed skipper included</span>
+              <span>Instant online hold</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="trust-strip" aria-label="Charter inclusions">
+        <div class="trust-cell">
+          <strong>Zero fuel surcharge</strong>
+          <span>Solar-charged berth power included in every charter.</span>
+        </div>
+        <div class="trust-cell">
+          <strong>Local Tramuntana skipper</strong>
+          <span>Native Balearic captain adjusts coves to wind &amp; swell.</span>
+        </div>
+        <div class="trust-cell">
+          <strong>Weather-flex guarantee</strong>
+          <span>Free reschedule or full refund if swell exceeds 1.2 m.</span>
+        </div>
+        <div class="trust-cell">
+          <strong>Direct marina boarding</strong>
+          <span>Private Pier 4 mooring, 35 minutes from Palma center.</span>
+        </div>
+      </div>
+    </div>
+
+    <section class="route-section" id="routes">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">Explore Tramuntana anchorages</h2>
+          <p class="section-sub">Tap any cove along the northwest coast to inspect silent cruising time from Port de Sóller, water depth, and lunch pairing notes.</p>
+        </div>
+
+        <div class="route-grid">
+          <div class="chart-shell">
+            <div class="chart-header">
+              <span>Nautical chart · NW Mallorca (8 kn silent cruise)</span>
+              <span id="chartDistanceBadge" style="font-weight:600;color:var(--navy);font-variant-numeric:tabular-nums;">3.4 nm · 25 min</span>
+            </div>
+            <svg class="chart-svg" id="nauticalSvg" viewBox="0 0 640 340" role="img" aria-label="Interactive coastal map of northwest Mallorca coves departing Port de Sóller">
+              <!-- Depth contours -->
+              <path d="M0 110 Q180 75 360 115 T640 90 L640 340 L0 340 Z" fill="#cde5f0"/>
+              <path d="M0 175 Q210 135 390 170 T640 155 L640 340 L0 340 Z" fill="#bfe0ee"/>
+              <!-- Mallorca limestone coastline -->
+              <path d="M0 245 C75 232, 120 205, 175 215 C225 224, 255 182, 315 190 C372 198, 410 158, 468 164 C525 170, 565 130, 640 138 L640 340 L0 340 Z" fill="#e6dfd2" stroke="#c8beab" stroke-width="2"/>
+              <text x="410" y="292" font-size="13" fill="#7c7364" font-family="DM Sans, sans-serif" letter-spacing="2">SERRA DE TRAMUNTANA</text>
+
+              <!-- Active route path updated by JS -->
+              <path id="activeRoutePath" d="M315 178 Q250 150 205 185" fill="none" stroke="#b85231" stroke-width="3" stroke-dasharray="6 6" stroke-linecap="round"/>
+
+              <!-- Departure port -->
+              <g transform="translate(315, 178)">
+                <circle r="8" fill="#0d243c"/>
+                <circle r="14" fill="none" stroke="#0d243c" stroke-opacity="0.3" stroke-width="1.5"/>
+                <text x="16" y="4" font-size="12" font-weight="600" fill="#0d243c" font-family="DM Sans, sans-serif">Port de Sóller (Departure)</text>
+              </g>
+
+              <!-- Interactive cove waypoints -->
+              <g class="map-node" data-cove="deia" transform="translate(205, 192)" style="cursor:pointer;">
+                <circle r="18" fill="transparent"/>
+                <circle class="node-ring" r="12" fill="#b85231" fill-opacity="0.18"/>
+                <circle class="node-dot" r="6" fill="#b85231" stroke="#ffffff" stroke-width="2"/>
+                <text x="-28" y="-16" font-size="12" font-weight="600" fill="#0d243c" font-family="DM Sans, sans-serif">Cala Deià</text>
+              </g>
+
+              <g class="map-node" data-cove="foradada" transform="translate(108, 214)" style="cursor:pointer;">
+                <circle r="18" fill="transparent"/>
+                <circle class="node-ring" r="12" fill="#14637b" fill-opacity="0.15"/>
+                <circle class="node-dot" r="6" fill="#14637b" stroke="#ffffff" stroke-width="2"/>
+                <text x="-38" y="-16" font-size="12" font-weight="600" fill="#0d243c" font-family="DM Sans, sans-serif">Sa Foradada</text>
+              </g>
+
+              <g class="map-node" data-cove="tuent" transform="translate(458, 152)" style="cursor:pointer;">
+                <circle r="18" fill="transparent"/>
+                <circle class="node-ring" r="12" fill="#14637b" fill-opacity="0.15"/>
+                <circle class="node-dot" r="6" fill="#14637b" stroke="#ffffff" stroke-width="2"/>
+                <text x="-22" y="-16" font-size="12" font-weight="600" fill="#0d243c" font-family="DM Sans, sans-serif">Cala Tuent</text>
+              </g>
+
+              <g class="map-node" data-cove="calobra" transform="translate(558, 126)" style="cursor:pointer;">
+                <circle r="18" fill="transparent"/>
+                <circle class="node-ring" r="12" fill="#14637b" fill-opacity="0.15"/>
+                <circle class="node-dot" r="6" fill="#14637b" stroke="#ffffff" stroke-width="2"/>
+                <text x="-30" y="-16" font-size="12" font-weight="600" fill="#0d243c" font-family="DM Sans, sans-serif">Sa Calobra</text>
+              </g>
+            </svg>
+
+            <div class="cove-selector-row" role="group" aria-label="Select coastal cove">
+              <button type="button" class="cove-pill" data-cove-btn="deia" aria-pressed="true">Cala Deià</button>
+              <button type="button" class="cove-pill" data-cove-btn="foradada" aria-pressed="false">Sa Foradada</button>
+              <button type="button" class="cove-pill" data-cove-btn="tuent" aria-pressed="false">Cala Tuent</button>
+              <button type="button" class="cove-pill" data-cove-btn="calobra" aria-pressed="false">Sa Calobra</button>
+            </div>
+          </div>
+
+          <div class="cove-brief" aria-live="polite">
+            <div>
+              <h3 id="coveTitle">Cala Deià</h3>
+              <p id="coveDesc">Pebble cove beneath pine-clad cliffs, prized for turquoise afternoon light and quiet swimming away from road traffic.</p>
+            </div>
+            <dl class="cove-stats">
+              <div><dt>Silent cruise</dt><dd id="coveTime">25 min (3.4 nm)</dd></div>
+              <div><dt>Anchor depth</dt><dd id="coveDepth">6–9 m sandy shelf</dd></div>
+              <div><dt>Best window</dt><dd id="coveWindow">10:00 – 15:30</dd></div>
+              <div><dt>Suggested charter</dt><dd id="coveRec">Half day or Sunset</dd></div>
+            </dl>
+            <div class="cove-tip" id="coveTip">
+              <strong>Captain’s note:</strong> Our skipper can tender you directly to Ca’s Patró March terrace for grilled red prawns.
+            </div>
+            <a href="#charter" class="btn btn-navy" id="applyRouteBtn">Use this route in charter builder</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="charter">
+      <div class="container">
+        <div class="section-header">
+          <h2 class="section-title">Build your private charter</h2>
+          <p class="section-sub">Transparent all-in pricing with licensed skipper, marina power, towels, and snorkel gear included. No deposit until weather check 48 hours prior.</p>
+        </div>
+
+        <div class="builder-grid">
+          <div class="builder-steps">
+            <div class="step-card">
+              <div class="step-head">
+                <h3>Choose your electric vessel</h3>
+                <span class="step-num">Step 1 of 3</span>
+              </div>
+              <div class="vessel-grid" role="group" aria-label="Vessel selection">
+                <button type="button" class="select-tile" data-vessel="solis34" aria-pressed="true">
+                  <div class="tile-top">
+                    <span class="tile-title">Solis 34 Open</span>
+                    <span class="tile-price">From €690</span>
+                  </div>
+                  <div class="tile-meta">Up to 6 guests · Teak bow lounger · 70 nm silent range</div>
+                </button>
+                <button type="button" class="select-tile" data-vessel="solis44" aria-pressed="false">
+                  <div class="tile-top">
+                    <span class="tile-title">Solis 44 Electric Cruiser</span>
+                    <span class="tile-price">From €1,120</span>
+                  </div>
+                  <div class="tile-meta">Up to 10 guests · Shaded dining deck · Day cabin &amp; shower</div>
+                </button>
+              </div>
+            </div>
+
+            <div class="step-card">
+              <div class="step-head">
+                <h3>Duration, guests &amp; departure</h3>
+                <span class="step-num">Step 2 of 3</span>
+              </div>
+              <div class="duration-row" role="group" aria-label="Charter duration">
+                <button type="button" class="select-tile" data-duration="sunset" aria-pressed="false">
+                  <div class="tile-top"><span class="tile-title">Sunset 3h</span></div>
+                  <div class="tile-meta">17:30 – 20:30</div>
+                </button>
+                <button type="button" class="select-tile" data-duration="half" aria-pressed="true">
+                  <div class="tile-top"><span class="tile-title">Half day 4h</span></div>
+                  <div class="tile-meta">Morning or afternoon</div>
+                </button>
+                <button type="button" class="select-tile" data-duration="full" aria-pressed="false">
+                  <div class="tile-top"><span class="tile-title">Full day 8h</span></div>
+                  <div class="tile-meta">10:00 – 18:00</div>
+                </button>
+              </div>
+
+              <div class="inline-row">
+                <div>
+                  <strong style="display:block;font-size:15px;">Party size</strong>
+                  <span style="font-size:13px;color:var(--muted);" id="maxGuestsNote">Maximum 6 guests on Solis 34 Open</span>
+                </div>
+                <div class="stepper">
+                  <button type="button" class="step-btn" id="guestMinus" aria-label="Decrease guests">−</button>
+                  <span class="guest-val" id="guestCount">4</span>
+                  <button type="button" class="step-btn" id="guestPlus" aria-label="Increase guests">+</button>
+                </div>
+              </div>
+
+              <div style="margin-top:18px;padding-top:16px;border-top:1px solid var(--border);">
+                <div style="font-size:13px;font-weight:600;margin-bottom:10px;">Available departure dates</div>
+                <div class="chip-row" role="group" aria-label="Departure date">
+                  <button type="button" class="slot-chip" data-date="Thu, 18 Jun · 10:00" aria-pressed="true">Thu, 18 Jun · 10:00</button>
+                  <button type="button" class="slot-chip" data-date="Fri, 19 Jun · 14:30" aria-pressed="false">Fri, 19 Jun · 14:30</button>
+                  <button type="button" class="slot-chip" data-date="Sat, 20 Jun · 10:00" aria-pressed="false">Sat, 20 Jun · 10:00</button>
+                  <button type="button" class="slot-chip" data-date="Sun, 21 Jun · 17:30" aria-pressed="false">Sun, 21 Jun · 17:30</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="step-card">
+              <div class="step-head">
+                <h3>Curated onboard provisions</h3>
+                <span class="step-num">Step 3 of 3</span>
+              </div>
+              <div class="extras-list">
+                <button type="button" class="extra-item" data-extra="lunch" data-price="180" aria-pressed="false">
+                  <span class="extra-left">
+                    <span class="check-box" aria-hidden="true"></span>
+                    <span>
+                      <strong style="display:block;font-size:14px;">Tramuntana coastal lunch box</strong>
+                      <span style="font-size:13px;color:var(--muted);">Sourdough, Sóller citrus salad, local cheeses &amp; grilled octopus</span>
+                    </span>
+                  </span>
+                  <strong style="font-variant-numeric:tabular-nums;">+€180</strong>
+                </button>
+                <button type="button" class="extra-item" data-extra="seabob" data-price="240" aria-pressed="false">
+                  <span class="extra-left">
+                    <span class="check-box" aria-hidden="true"></span>
+                    <span>
+                      <strong style="display:block;font-size:14px;">Pair of silent Seabob F5S scooters</strong>
+                      <span style="font-size:13px;color:var(--muted);">Two underwater propulsion scooters charged onboard</span>
+                    </span>
+                  </span>
+                  <strong style="font-variant-numeric:tabular-nums;">+€240</strong>
+                </button>
+                <button type="button" class="extra-item" data-extra="wine" data-price="95" aria-pressed="true">
+                  <span class="extra-left">
+                    <span class="check-box" aria-hidden="true">✓</span>
+                    <span>
+                      <strong style="display:block;font-size:14px;">Binissalem organic rosé &amp; sparkling flight</strong>
+                      <span style="font-size:13px;color:var(--muted);">Three chilled Mallorcan estate bottles + still water</span>
+                    </span>
+                  </span>
+                  <strong style="font-variant-numeric:tabular-nums;">+€95</strong>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <aside class="summary-card" aria-live="polite">
+            <h3 id="sumVessel">Solis 34 Open</h3>
+            <div class="summary-sub" id="sumRouteDate">Route: Cala Deià · Thu, 18 Jun · 10:00</div>
+            <div class="summary-lines" id="summaryLines"></div>
+            <div class="sum-total">
+              <span style="font-size:14px;color:rgba(255,255,255,0.8);">All-in charter total</span>
+              <span class="sum-total-price" id="sumTotal">€885</span>
+            </div>
+            <button type="button" class="btn btn-coral" style="width:100%;min-height:48px;" id="openReserveModalBtn">Hold this charter</button>
+            <div class="sum-note">Includes 21% IVA, skipper &amp; solar berth charging. Free weather reschedule.</div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;">
+      <div><strong>Solis Marine</strong> — Pier 4, Marina Tramontana, Port de Sóller, Mallorca</div>
+      <div>Concierge: charters@solismarine.example · Interactive design prototype</div>
+    </div>
+  </footer>
+
+  <!-- Mobile sticky booking bar -->
+  <div class="mobile-bar" aria-live="polite">
+    <div>
+      <div class="mobile-bar-price" id="mobilePrice">€885</div>
+      <div class="mobile-bar-meta" id="mobileMeta">Solis 34 · Half day · 4 guests</div>
+    </div>
+    <button type="button" class="btn btn-coral" id="mobileReserveBtn">Hold charter</button>
+  </div>
+
+  <!-- Reservation Modal -->
+  <div class="modal-backdrop" id="reserveBackdrop" data-open="false">
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head">
+        <h3 id="modalTitle">Confirm charter hold</h3>
+        <button type="button" class="modal-close" id="closeModalBtn" aria-label="Close booking dialog">
+          <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <path d="M4 4l10 10M14 4L4 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="modal-recap" id="modalRecap"></div>
+
+      <form id="bookingForm" novalidate>
+        <div class="field">
+          <label for="guestName">Lead guest name</label>
+          <input id="guestName" type="text" placeholder="e.g. Clara Lindstrom" required />
+          <div class="err" id="errGuestName">Enter the lead guest name for the marina manifest.</div>
+        </div>
+        <div class="field">
+          <label for="guestEmail">Email for boarding pass</label>
+          <input id="guestEmail" type="email" placeholder="clara@example.com" required />
+          <div class="err" id="errGuestEmail">Enter a valid email address to receive your berth pin.</div>
+        </div>
+        <div class="field">
+          <label for="guestPhone">WhatsApp or mobile number</label>
+          <input id="guestPhone" type="tel" placeholder="+44 7700 900123" required />
+          <div class="err" id="errGuestPhone">Provide a mobile number for captain weather updates.</div>
+        </div>
+        <button type="submit" class="btn btn-coral" style="width:100%;min-height:48px;">Confirm 48-hour hold</button>
+      </form>
+
+      <div class="ticket-box" id="ticketBox" data-visible="false">
+        <strong style="display:block;font-size:17px;color:var(--navy);margin-bottom:6px;">Charter hold confirmed</strong>
+        <p id="ticketBody" style="margin:0;font-size:14px;color:var(--navy);"></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const COVES = {
+        deia: {
+          name: 'Cala Deià',
+          distance: '3.4 nm · 25 min',
+          time: '25 min (3.4 nm)',
+          depth: '6–9 m sandy shelf',
+          window: '10:00 – 15:30',
+          rec: 'Half day or Sunset',
+          desc: 'Pebble cove beneath pine-clad cliffs, prized for turquoise afternoon light and quiet swimming away from road traffic.',
+          tip: 'Our skipper can tender you directly to Ca’s Patró March terrace for grilled red prawns.',
+          path: 'M315 178 Q255 152 205 192'
+        },
+        foradada: {
+          name: 'Sa Foradada',
+          distance: '6.1 nm · 45 min',
+          time: '45 min (6.1 nm)',
+          depth: '8–12 m clear rock',
+          window: '16:30 – 20:30',
+          rec: 'Sunset 3h or Full day',
+          desc: 'Iconic pierced limestone peninsula facing directly west—the calmest electric sunset anchorage on the island.',
+          tip: 'Pair with the Binissalem rosé flight as the sun drops straight through the sea arch.',
+          path: 'M315 178 Q210 135 108 214'
+        },
+        tuent: {
+          name: 'Cala Tuent',
+          distance: '5.2 nm · 38 min',
+          time: '38 min (5.2 nm)',
+          depth: '5–8 m emerald bay',
+          window: '09:30 – 16:00',
+          rec: 'Half day or Full day',
+          desc: 'Wide sheltered amphitheatre backed by Puig Major, ideal for effortless snorkeling and quiet onboard lunch.',
+          tip: 'Minimal boat traffic even in July—best cove for testing the silent Seabob scooters.',
+          path: 'M315 178 Q388 122 458 152'
+        },
+        calobra: {
+          name: 'Sa Calobra',
+          distance: '7.8 nm · 58 min',
+          time: '58 min (7.8 nm)',
+          depth: '10–14 m gorge mouth',
+          window: '10:00 – 13:30',
+          rec: 'Full day 8h',
+          desc: 'Dramatic 200-metre limestone canyon opening into deep cobalt water, approached smoothly from the sea without hairpin roads.',
+          tip: 'Arriving before noon lets you swim inside the Torrent de Pareis entrance in tranquil water.',
+          path: 'M315 178 Q440 96 558 126'
+        }
+      };
+
+      const VESSELS = {
+        solis34: { name: 'Solis 34 Open', short: 'Solis 34', maxGuests: 6, prices: { sunset: 690, half: 790, full: 1320 } },
+        solis44: { name: 'Solis 44 Electric Cruiser', short: 'Solis 44', maxGuests: 10, prices: { sunset: 1120, half: 1280, full: 2150 } }
+      };
+
+      const DURATIONS = {
+        sunset: 'Sunset 3h',
+        half: 'Half day 4h',
+        full: 'Full day 8h'
+      };
+
+      const EXTRAS_META = {
+        lunch:  { name: 'Tramuntana coastal lunch box', price: 180 },
+        seabob: { name: 'Pair of Seabob F5S scooters',  price: 240 },
+        wine:   { name: 'Binissalem rosé flight',       price: 95 }
+      };
+
+      const state = {
+        cove: 'deia',
+        vessel: 'solis34',
+        duration: 'half',
+        guests: 4,
+        date: 'Thu, 18 Jun · 10:00',
+        extras: new Set(['wine'])
+      };
+
+      function renderCove() {
+        const c = COVES[state.cove];
+        document.getElementById('chartDistanceBadge').textContent = c.distance;
+        document.getElementById('activeRoutePath').setAttribute('d', c.path);
+        document.getElementById('coveTitle').textContent = c.name;
+        document.getElementById('coveDesc').textContent = c.desc;
+        document.getElementById('coveTime').textContent = c.time;
+        document.getElementById('coveDepth').textContent = c.depth;
+        document.getElementById('coveWindow').textContent = c.window;
+        document.getElementById('coveRec').textContent = c.rec;
+        document.getElementById('coveTip').innerHTML = `<strong>Captain’s note:</strong> ${c.tip}`;
+
+        document.querySelectorAll('[data-cove-btn]').forEach((b) => {
+          b.setAttribute('aria-pressed', String(b.getAttribute('data-cove-btn') === state.cove));
+        });
+        document.querySelectorAll('.map-node').forEach((g) => {
+          const active = g.getAttribute('data-cove') === state.cove;
+          g.querySelector('.node-dot').setAttribute('fill', active ? '#b85231' : '#14637b');
+          g.querySelector('.node-ring').setAttribute('fill', active ? '#b85231' : '#14637b');
+        });
+        renderSummary();
+      }
+
+      function computeTotal() {
+        const v = VESSELS[state.vessel];
+        let total = v.prices[state.duration];
+        state.extras.forEach((k) => { total += EXTRAS_META[k].price; });
+        return total;
+      }
+
+      function renderSummary() {
+        const v = VESSELS[state.vessel];
+        const base = v.prices[state.duration];
+        const total = computeTotal();
+
+        document.getElementById('maxGuestsNote').textContent = `Maximum ${v.maxGuests} guests on ${v.name}`;
+        document.getElementById('guestCount').textContent = String(state.guests);
+        document.getElementById('sumVessel').textContent = v.name;
+        document.getElementById('sumRouteDate').textContent = `Route: ${COVES[state.cove].name} · ${state.date}`;
+
+        const rows = [
+          `<div class="sum-row"><span>${DURATIONS[state.duration]} (${state.guests} guests)</span><strong>€${base.toLocaleString('en-IE')}</strong></div>`,
+          `<div class="sum-row"><span>Licensed skipper &amp; solar charge</span><strong>Included</strong></div>`
+        ];
+        state.extras.forEach((k) => {
+          rows.push(`<div class="sum-row"><span>${EXTRAS_META[k].name}</span><strong>€${EXTRAS_META[k].price}</strong></div>`);
+        });
+        document.getElementById('summaryLines').innerHTML = rows.join('');
+        document.getElementById('sumTotal').textContent = `€${total.toLocaleString('en-IE')}`;
+        document.getElementById('mobilePrice').textContent = `€${total.toLocaleString('en-IE')}`;
+        document.getElementById('mobileMeta').textContent = `${v.short} · ${DURATIONS[state.duration]} · ${state.guests} guests`;
+      }
+
+      document.querySelectorAll('[data-cove-btn]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.cove = btn.getAttribute('data-cove-btn');
+          renderCove();
+        });
+      });
+      document.querySelectorAll('.map-node').forEach((node) => {
+        node.addEventListener('click', () => {
+          state.cove = node.getAttribute('data-cove');
+          renderCove();
+        });
+      });
+
+      document.querySelectorAll('[data-vessel]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.vessel = btn.getAttribute('data-vessel');
+          const cap = VESSELS[state.vessel].maxGuests;
+          if (state.guests > cap) state.guests = cap;
+          document.querySelectorAll('[data-vessel]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          renderSummary();
+        });
+      });
+
+      document.querySelectorAll('[data-duration]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.duration = btn.getAttribute('data-duration');
+          document.querySelectorAll('[data-duration]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          renderSummary();
+        });
+      });
+
+      document.getElementById('guestMinus').addEventListener('click', () => {
+        if (state.guests > 2) { state.guests -= 1; renderSummary(); }
+      });
+      document.getElementById('guestPlus').addEventListener('click', () => {
+        if (state.guests < VESSELS[state.vessel].maxGuests) { state.guests += 1; renderSummary(); }
+      });
+
+      document.querySelectorAll('[data-date]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.date = btn.getAttribute('data-date');
+          document.querySelectorAll('[data-date]').forEach((b) => b.setAttribute('aria-pressed', String(b === btn)));
+          renderSummary();
+        });
+      });
+
+      document.querySelectorAll('[data-extra]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const key = btn.getAttribute('data-extra');
+          if (state.extras.has(key)) {
+            state.extras.delete(key);
+            btn.setAttribute('aria-pressed', 'false');
+            btn.querySelector('.check-box').textContent = '';
+          } else {
+            state.extras.add(key);
+            btn.setAttribute('aria-pressed', 'true');
+            btn.querySelector('.check-box').textContent = '✓';
+          }
+          renderSummary();
+        });
+      });
+
+      function openModal() {
+        const v = VESSELS[state.vessel];
+        const total = computeTotal();
+        document.getElementById('modalRecap').innerHTML =
+          `<strong>${v.name}</strong> · ${DURATIONS[state.duration]} · ${state.guests} guests<br/>` +
+          `Departure: ${state.date} · Cove: ${COVES[state.cove].name}<br/>` +
+          `<strong>Total: €${total.toLocaleString('en-IE')}</strong> (no upfront card charge)`;
+        document.getElementById('reserveBackdrop').setAttribute('data-open', 'true');
+      }
+      function closeModal() {
+        document.getElementById('reserveBackdrop').setAttribute('data-open', 'false');
+      }
+
+      document.getElementById('openReserveModalBtn').addEventListener('click', openModal);
+      document.getElementById('mobileReserveBtn').addEventListener('click', openModal);
+      document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+      document.getElementById('reserveBackdrop').addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) closeModal();
+      });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+
+      document.getElementById('bookingForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('guestName').value.trim();
+        const email = document.getElementById('guestEmail').value.trim();
+        const phone = document.getElementById('guestPhone').value.trim();
+
+        const okName = name.length >= 2;
+        const okEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+        const okPhone = phone.length >= 7;
+
+        document.getElementById('errGuestName').setAttribute('data-visible', String(!okName));
+        document.getElementById('errGuestEmail').setAttribute('data-visible', String(!okEmail));
+        document.getElementById('errGuestPhone').setAttribute('data-visible', String(!okPhone));
+        if (!okName || !okEmail || !okPhone) return;
+
+        const code = `SM-${Math.floor(1000 + Math.random() * 9000)}`;
+        document.getElementById('ticketBody').textContent =
+          `Ref ${code}: ${VESSELS[state.vessel].name} held for ${name} on ${state.date} (${COVES[state.cove].name}). Pier 4 boarding pass sent to ${email}.`;
+        document.getElementById('ticketBox').setAttribute('data-visible', 'true');
+        document.getElementById('bookingForm').style.display = 'none';
+      });
+
+      renderCove();
+    })();
+  </script>
+</body>
+</html>

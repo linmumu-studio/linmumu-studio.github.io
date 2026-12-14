@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>林木木 · Three.js 工业设备 3D 拆装与动态运行仿真演示</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #eef2f6;
+      --panel: rgba(255, 255, 255, 0.94);
+      --ink: #12202f;
+      --muted: #526375;
+      --accent: #0b6e99;
+      --accent-soft: #e4f2f8;
+      --warn: #c84b26;
+      --warn-soft: #fdece7;
+      --ok: #1b7a4c;
+      --border: #d4dde6;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'IBM Plex Sans', 'Noto Sans SC', -apple-system, sans-serif;
+      font-size: 14px;
+    }
+    #viewport {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Top bar */
+    .topbar {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      z-index: 20;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      pointer-events: none;
+    }
+    .brand-pill, .cam-bar {
+      pointer-events: auto;
+      background: var(--panel);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(18, 32, 47, 0.08);
+    }
+    .brand-pill {
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-title { font-weight: 600; font-size: 15px; }
+    .brand-sub { font-size: 12px; color: var(--muted); }
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: #e6f4ec;
+      color: var(--ok);
+    }
+    .status-chip[data-state="idle"] { background: #edf1f5; color: var(--muted); }
+    .status-chip[data-state="overload"] { background: var(--warn-soft); color: var(--warn); }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+
+    .cam-bar {
+      display: flex;
+      padding: 4px;
+      gap: 4px;
+    }
+    .cam-btn {
+      min-height: 36px;
+      padding: 0 12px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .cam-btn:hover { background: var(--bg); color: var(--ink); }
+
+    /* Control Drawer Left */
+    .ctrl-panel {
+      position: fixed;
+      top: 76px;
+      left: 14px;
+      width: 300px;
+      max-height: calc(100vh - 96px);
+      overflow-y: auto;
+      z-index: 20;
+      background: var(--panel);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      box-shadow: 0 12px 32px rgba(18, 32, 47, 0.08);
+    }
+    .block {
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .block:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+    .block-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .val-tag {
+      font-size: 12px;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .seg-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .seg-btn {
+      min-height: 38px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--ink);
+    }
+    .seg-btn[aria-pressed="true"] {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #fff;
+    }
+    .seg-btn[data-mode="overload"][aria-pressed="true"] {
+      background: var(--warn);
+      border-color: var(--warn);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+    .action-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .btn {
+      min-height: 38px;
+      padding: 0 12px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--ink);
+    }
+    .btn:hover { border-color: var(--ink); }
+    .btn-active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Telemetry grid */
+    .tele-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .tele-card {
+      background: #f6f8fa;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .tele-label { font-size: 11px; color: var(--muted); }
+    .tele-val {
+      font-size: 18px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+    .tele-val.alert { color: var(--warn); }
+
+    /* Right Part Inspector */
+    .inspector {
+      position: fixed;
+      right: 14px;
+      bottom: 14px;
+      width: 290px;
+      z-index: 20;
+      background: var(--panel);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: 0 12px 32px rgba(18, 32, 47, 0.08);
+    }
+    .inspector-title { font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+    .inspector-meta { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+    .spec-dl {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 0;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .spec-dl dt { font-size: 11px; color: var(--muted); }
+    .spec-dl dd { margin: 2px 0 0; font-size: 12px; font-weight: 600; }
+
+    .hint-pill {
+      position: fixed;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%);
+      z-index: 15;
+      background: rgba(18, 32, 47, 0.78);
+      color: #fff;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      pointer-events: none;
+    }
+
+    @media (max-width: 760px) {
+      .cam-bar, .hint-pill { display: none; }
+      .ctrl-panel {
+        top: auto;
+        bottom: 10px;
+        left: 10px;
+        right: 10px;
+        width: auto;
+        max-height: 40vh;
+      }
+      .inspector {
+        top: 72px;
+        bottom: auto;
+        left: 10px;
+        right: 10px;
+        width: auto;
+        padding: 10px 12px;
+      }
+      .spec-dl { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="viewport" aria-label="Three.js 3D industrial pump simulation canvas"></canvas>
+
+  <div class="topbar">
+    <div class="brand-pill">
+      <div>
+        <div class="brand-title">CP-240 离心泵组 · Web3D 拆装与流体仿真</div>
+        <div class="brand-sub">林木木 Web3D / Three.js 实时仿真演示</div>
+      </div>
+      <span class="status-chip" id="statusChip" data-state="normal">
+        <span class="status-dot"></span>
+        <span id="statusText">额定运行</span>
+      </span>
+    </div>
+
+    <div class="cam-bar" role="group" aria-label="Camera presets">
+      <button type="button" class="cam-btn" data-cam="iso">等轴测</button>
+      <button type="button" class="cam-btn" data-cam="side">轴向侧视</button>
+      <button type="button" class="cam-btn" data-cam="impeller">叶轮特写</button>
+    </div>
+  </div>
+
+  <aside class="ctrl-panel" aria-label="Simulation controls">
+    <div class="block">
+      <div class="block-head">
+        <span>运行工况仿真</span>
+        <span class="val-tag" id="rpmTag">1450 RPM</span>
+      </div>
+      <div class="seg-row" role="group" aria-label="Operating mode">
+        <button type="button" class="seg-btn" data-mode="idle" aria-pressed="false">停机检修</button>
+        <button type="button" class="seg-btn" data-mode="normal" aria-pressed="true">额定运行</button>
+        <button type="button" class="seg-btn" data-mode="overload" aria-pressed="false">超载预警</button>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-head">
+        <label for="explodeRange">设备爆炸拆装演示</label>
+        <span class="val-tag" id="explodeVal">0%</span>
+      </div>
+      <input id="explodeRange" type="range" min="0" max="100" step="1" value="0" />
+      <div class="action-row">
+        <button type="button" class="btn" id="toggleExplodeBtn">一键拆解</button>
+        <button type="button" class="btn" id="xrayBtn" aria-pressed="false">泵壳透视剖面</button>
+      </div>
+    </div>
+
+    <div class="block">
+      <div class="block-head">
+        <span>实时仿真遥测参数</span>
+        <span class="val-tag">60 FPS</span>
+      </div>
+      <div class="tele-grid">
+        <div class="tele-card">
+          <div class="tele-label">出口扬程压力</div>
+          <div class="tele-val" id="telePressure">1.42 MPa</div>
+        </div>
+        <div class="tele-card">
+          <div class="tele-label">瞬时介质流量</div>
+          <div class="tele-val" id="teleFlow">86.4 m³/h</div>
+        </div>
+        <div class="tele-card">
+          <div class="tele-label">轴承腔温升</div>
+          <div class="tele-val" id="teleTemp">48.5 °C</div>
+        </div>
+        <div class="tele-card">
+          <div class="tele-label">流体流速模拟</div>
+          <div class="tele-val" id="teleVel">4.2 m/s</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <section class="inspector" aria-live="polite">
+    <div class="inspector-title" id="partTitle">点击 3D 零部件查看拆装与公差</div>
+    <div class="inspector-meta" id="partMeta">当前选中：整机装配体（可拖动旋转、滚轮缩放、点击任意部件高亮）</div>
+    <dl class="spec-dl">
+      <div><dt>材料牌号</dt><dd id="partMat">QT450 / 316L / 锡青铜</dd></div>
+      <div><dt>装配顺序</dt><dd id="partOrder">共 7 组核心总成</dd></div>
+      <div><dt>配合公差</dt><dd id="partTol">ISO H7 / k6</dd></div>
+      <div><dt>建议检修周期</dt><dd id="partMaint">4,000 运行小时</dd></div>
+    </dl>
+  </section>
+
+  <div class="hint-pill">左键旋转 · 滚轮缩放 · 点击零部件高亮检查 · 拖动滑块体验爆炸拆装</div>
+
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+    }
+  }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    const canvas = document.querySelector('#viewport');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0xeef2f6);
+    scene.fog = new THREE.Fog(0xeef2f6, 16, 36);
+
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(5.4, 3.6, 6.2);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.target.set(0.2, 1.15, 0);
+    controls.minDistance = 2.6;
+    controls.maxDistance = 16;
+    controls.maxPolarAngle = Math.PI * 0.49;
+
+    // Studio engineering lighting
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x9bb0c4, 1.15));
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.75);
+    keyLight.position.set(6, 10, 7);
+    keyLight.castShadow = true;
+    keyLight.shadow.mapSize.set(1024, 1024);
+    keyLight.shadow.camera.near = 1;
+    keyLight.shadow.camera.far = 25;
+    keyLight.shadow.camera.left = -6;
+    keyLight.shadow.camera.right = 6;
+    keyLight.shadow.camera.top = 6;
+    keyLight.shadow.camera.bottom = -6;
+    scene.add(keyLight);
+
+    const rimLight = new THREE.DirectionalLight(0xcbe6f6, 0.85);
+    rimLight.position.set(-7, 4, -5);
+    scene.add(rimLight);
+
+    // Ground plane & CAD grid
+    const floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(40, 40),
+      new THREE.MeshStandardMaterial({ color: 0xe6ecf2, roughness: 0.92, metalness: 0.0 })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    const grid = new THREE.GridHelper(24, 24, 0xb8c7d6, 0xd4dee8);
+    grid.position.y = 0.005;
+    scene.add(grid);
+
+    // Shared engineering materials
+    const matBase = new THREE.MeshStandardMaterial({ color: 0x334150, roughness: 0.65, metalness: 0.45 });
+    const matMotor = new THREE.MeshStandardMaterial({ color: 0x1b5c7a, roughness: 0.42, metalness: 0.55 });
+    const matSteel = new THREE.MeshStandardMaterial({ color: 0xc9d2db, roughness: 0.25, metalness: 0.88 });
+    const matBronze = new THREE.MeshStandardMaterial({ color: 0xb9823c, roughness: 0.32, metalness: 0.82 });
+    const matSeal = new THREE.MeshStandardMaterial({ color: 0x22272c, roughness: 0.35, metalness: 0.3 });
+    const matCasing = new THREE.MeshStandardMaterial({
+      color: 0x5c7388,
+      roughness: 0.44,
+      metalness: 0.62,
+      transparent: true,
+      opacity: 1.0
+    });
+    const matFlange = new THREE.MeshStandardMaterial({ color: 0x8ea0b2, roughness: 0.38, metalness: 0.72 });
+
+    const assemblyParts = [];
+    const clickableMeshes = [];
+
+    function registerPart(group, info, explodeVec) {
+      group.userData.basePos = group.position.clone();
+      group.userData.explodeVec = explodeVec;
+      group.userData.info = info;
+      group.traverse((child) => {
+        if (child.isMesh) {
+          child.castShadow = true;
+          child.receiveShadow = true;
+          child.userData.partGroup = group;
+          clickableMeshes.push(child);
+        }
+      });
+      assemblyParts.push(group);
+      scene.add(group);
+    }
+
+    // 1. Base Skid Frame
+    const baseGroup = new THREE.Group();
+    const skid = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.28, 2.0), matBase);
+    skid.position.set(0.1, 0.14, 0);
+    baseGroup.add(skid);
+    for (const sx of [-2.2, 2.4]) {
+      for (const sz of [-0.75, 0.75]) {
+        const bolt = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.14, 6), matSteel);
+        bolt.position.set(sx, 0.32, sz);
+        baseGroup.add(bolt);
+      }
+    }
+    registerPart(baseGroup, {
+      title: '1. 重型铸铁减震底座',
+      meta: '承重与同轴度基准面，配置四点防松地脚螺栓。',
+      mat: 'HT250 灰口铸铁',
+      order: '步骤 1（基准定位）',
+      tol: '平面度 ≤ 0.08 mm',
+      maint: '每 12 个月复紧螺栓'
+    }, new THREE.Vector3(0, -0.55, 0));
+
+    // 2. Electric Motor with Cooling Fins
+    const motorGroup = new THREE.Group();
+    motorGroup.position.set(-1.2, 1.15, 0);
+    const motorBody = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 2.1, 32), matMotor);
+    motorBody.rotation.z = Math.PI / 2;
+    motorGroup.add(motorBody);
+    for (let i = 0; i < 14; i++) {
+      const a = (i / 14) * Math.PI * 2;
+      const fin = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.04, 0.12), matMotor);
+      fin.position.set(0, Math.cos(a) * 0.75, Math.sin(a) * 0.75);
+      fin.rotation.x = a;
+      motorGroup.add(fin);
+    }
+    const rearCap = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.72, 0.35, 28), matBase);
+    rearCap.rotation.z = Math.PI / 2;
+    rearCap.position.x = -1.2;
+    motorGroup.add(rearCap);
+    const jbox = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.32, 0.48), matBase);
+    jbox.position.set(0.1, 0.88, 0);
+    motorGroup.add(jbox);
+    const footL = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.52, 1.25), matBase);
+    footL.position.set(0, -0.62, 0);
+    motorGroup.add(footL);
+    registerPart(motorGroup, {
+      title: '2. IE4 永磁变频驱动电机',
+      meta: '30 kW 肋片散热壳体，内置 PT100 轴承测温探头。',
+      mat: 'ZL104 压铸铝壳 + 硅钢片',
+      order: '步骤 2（电机同轴找正）',
+      tol: '轴向跳动 ≤ 0.03 mm',
+      maint: '每 4,000 小时补脂'
+    }, new THREE.Vector3(-1.35, 0, 0));
+
+    // 3. Drive Shaft & Flexible Coupling
+    const shaftGroup = new THREE.Group();
+    shaftGroup.position.set(0.45, 1.15, 0);
+    const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 2.35, 24), matSteel);
+    shaft.rotation.z = Math.PI / 2;
+    shaftGroup.add(shaft);
+    const coupling = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 0.42, 24), matBase);
+    coupling.rotation.z = Math.PI / 2;
+    coupling.position.x = -0.32;
+    shaftGroup.add(coupling);
+    const couplingCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.1, 24), matBronze);
+    couplingCollar.rotation.z = Math.PI / 2;
+    couplingCollar.position.x = -0.32;
+    shaftGroup.add(couplingCollar);
+    registerPart(shaftGroup, {
+      title: '3. 弹性柱销联轴器与传动主轴',
+      meta: '吸收启停扭矩冲击并补偿微小径向偏差。',
+      mat: '42CrMo 调质合金钢',
+      order: '步骤 3（主轴装配）',
+      tol: 'ISO H7 / k6',
+      maint: '每 6,000 小时检弹性块'
+    }, new THREE.Vector3(-0.35, 0.42, 0));
+
+    // 4. Mechanical Seal Cartridge
+    const sealGroup = new THREE.Group();
+    sealGroup.position.set(1.12, 1.15, 0);
+    const sealRing = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.08, 16, 32), matSeal);
+    sealRing.rotation.y = Math.PI / 2;
+    sealGroup.add(sealRing);
+    const sealFlange = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.44, 0.12, 24), matSteel);
+    sealFlange.rotation.z = Math.PI / 2;
+    sealFlange.position.x = -0.08;
+    sealGroup.add(sealFlange);
+    registerPart(sealGroup, {
+      title: '4. 集装式碳化硅机械密封',
+      meta: '双端面零泄漏密封结构，适应 2.5 MPa 工况。',
+      mat: 'SiC 碳化硅 + FKM 氟橡胶',
+      order: '步骤 4（压盖密封）',
+      tol: '端面平面度 ≤ 0.0009 mm',
+      maint: '每 8,000 小时更换'
+    }, new THREE.Vector3(0.35, 0, 0));
+
+    // 5. Rotating Bronze Impeller
+    const impellerGroup = new THREE.Group();
+    impellerGroup.position.set(1.58, 1.15, 0);
+    const impellerSpin = new THREE.Group();
+    impellerGroup.add(impellerSpin);
+
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.25, 0.34, 24), matBronze);
+    hub.rotation.z = Math.PI / 2;
+    impellerSpin.add(hub);
+    const backPlate = new THREE.Mesh(new THREE.CylinderGeometry(0.66, 0.66, 0.06, 32), matBronze);
+    backPlate.rotation.z = Math.PI / 2;
+    backPlate.position.x = -0.14;
+    impellerSpin.add(backPlate);
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      const blade = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.44, 0.05), matBronze);
+      blade.position.set(0.02, Math.cos(a) * 0.4, Math.sin(a) * 0.4);
+      blade.rotation.x = a + 0.42;
+      impellerSpin.add(blade);
+    }
+    registerPart(impellerGroup, {
+      title: '5. 六叶片闭式青铜离心叶轮',
+      meta: '经 G2.5 级动平衡校验，低汽蚀余量高效水力模型。',
+      mat: 'ZCuSn10Zn2 铸造锡青铜',
+      order: '步骤 5（锁紧叶轮螺母）',
+      tol: '动平衡 ISO 1940 G2.5',
+      maint: '每 5,000 小时查气蚀'
+    }, new THREE.Vector3(1.15, 0, 0));
+
+    // 6. Volute Pump Casing (Supports X-Ray transparency)
+    const casingGroup = new THREE.Group();
+    casingGroup.position.set(1.62, 1.15, 0);
+    const volute = new THREE.Mesh(new THREE.CylinderGeometry(0.84, 0.84, 0.56, 36), matCasing);
+    volute.rotation.z = Math.PI / 2;
+    casingGroup.add(volute);
+    const dischargeNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.3, 0.95, 24), matCasing);
+    dischargeNeck.position.set(0, 0.92, 0);
+    casingGroup.add(dischargeNeck);
+    const casingFoot = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.52, 1.1), matBase);
+    casingFoot.position.set(0, -0.62, 0);
+    casingGroup.add(casingFoot);
+    registerPart(casingGroup, {
+      title: '6. 螺旋蜗壳泵体总成',
+      meta: '可将叶轮出口高速动能平稳转化为出口压力能；支持透视剖面查看内部叶轮。',
+      mat: '316L 奥氏体不锈钢精铸',
+      order: '步骤 6（泵壳合箱）',
+      tol: '水压试验 3.2 MPa 保压',
+      maint: '定期测壁厚与振动值'
+    }, new THREE.Vector3(1.85, 0.35, 0));
+
+    // 7. Intake & Discharge Flanges
+    const flangeGroup = new THREE.Group();
+    flangeGroup.position.set(2.15, 1.15, 0);
+    const intakePipe = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.65, 24), matFlange);
+    intakePipe.rotation.z = Math.PI / 2;
+    flangeGroup.add(intakePipe);
+    const intakeRing = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.1, 24), matFlange);
+    intakeRing.rotation.z = Math.PI / 2;
+    intakeRing.position.x = 0.34;
+    flangeGroup.add(intakeRing);
+    const topRing = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.1, 24), matFlange);
+    topRing.position.set(-0.53, 1.42, 0);
+    flangeGroup.add(topRing);
+    registerPart(flangeGroup, {
+      title: '7. DN100 进出口标准法兰组',
+      meta: '符合 DIN EN 1092-1 PN25 法兰接口标准，快速对接现场管网。',
+      mat: '316L 锻造不锈钢',
+      order: '步骤 7（管网法兰对接）',
+      tol: 'PN25 密封面 Ra ≤ 3.2',
+      maint: '每次拆装更换缠绕垫'
+    }, new THREE.Vector3(2.65, 0, 0));
+
+    // Animated Fluid Flow Particles (Intake -> Impeller -> Discharge)
+    const PARTICLE_COUNT = 90;
+    const flowGeo = new THREE.SphereGeometry(0.045, 8, 8);
+    const flowMat = new THREE.MeshBasicMaterial({ color: 0x0ea5e9 });
+    const flowMesh = new THREE.InstancedMesh(flowGeo, flowMat, PARTICLE_COUNT);
+    const flowPhase = Array.from({ length: PARTICLE_COUNT }, (_, i) => i / PARTICLE_COUNT);
+    const dummy = new THREE.Object3D();
+    scene.add(flowMesh);
+
+    // Simulation state
+    const sim = {
+      mode: 'normal', // idle | normal | overload
+      explodeTarget: 0,
+      explodeCurrent: 0,
+      xray: false,
+      selectedPart: null,
+      camTargetPos: null,
+      camTargetLook: null
+    };
+
+    const MODES = {
+      idle:     { label: '停机检修', rpm: 0,    radSec: 0,    pressure: '0.00 MPa', flow: '0.0 m³/h',  temp: '24.2 °C', vel: '0.0 m/s', fluidColor: 0x94a3b8 },
+      normal:   { label: '额定运行', rpm: 1450, radSec: 6.8,  pressure: '1.42 MPa', flow: '86.4 m³/h', temp: '48.5 °C', vel: '4.2 m/s', fluidColor: 0x0ea5e9 },
+      overload: { label: '超载预警', rpm: 2850, radSec: 15.5, pressure: '2.38 MPa', flow: '142.0 m³/h',temp: '89.4 °C', vel: '7.8 m/s', fluidColor: 0xea580c }
+    };
+
+    function applyModeUI() {
+      const m = MODES[sim.mode];
+      const chip = document.getElementById('statusChip');
+      chip.setAttribute('data-state', sim.mode);
+      document.getElementById('statusText').textContent = m.label;
+      document.getElementById('rpmTag').textContent = `${m.rpm} RPM`;
+      document.getElementById('telePressure').textContent = m.pressure;
+      document.getElementById('teleFlow').textContent = m.flow;
+      const tempEl = document.getElementById('teleTemp');
+      tempEl.textContent = m.temp;
+      tempEl.classList.toggle('alert', sim.mode === 'overload');
+      document.getElementById('teleVel').textContent = m.vel;
+      flowMat.color.setHex(m.fluidColor);
+      document.querySelectorAll('[data-mode]').forEach((b) => {
+        b.setAttribute('aria-pressed', String(b.getAttribute('data-mode') === sim.mode));
+      });
+    }
+
+    document.querySelectorAll('[data-mode]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        sim.mode = btn.getAttribute('data-mode');
+        applyModeUI();
+      });
+    });
+
+    const explodeRange = document.getElementById('explodeRange');
+    const explodeBtn = document.getElementById('toggleExplodeBtn');
+    function syncExplode(val) {
+      sim.explodeTarget = val / 100;
+      explodeRange.value = String(val);
+      document.getElementById('explodeVal').textContent = `${val}%`;
+      explodeBtn.textContent = val > 50 ? '复位装配' : '一键拆解';
+    }
+    explodeRange.addEventListener('input', () => syncExplode(Number(explodeRange.value)));
+    explodeBtn.addEventListener('click', () => syncExplode(sim.explodeTarget > 0.5 ? 0 : 100));
+
+    const xrayBtn = document.getElementById('xrayBtn');
+    xrayBtn.addEventListener('click', () => {
+      sim.xray = !sim.xray;
+      matCasing.opacity = sim.xray ? 0.28 : 1.0;
+      matCasing.depthWrite = !sim.xray;
+      xrayBtn.setAttribute('aria-pressed', String(sim.xray));
+      xrayBtn.classList.toggle('btn-active', sim.xray);
+    });
+
+    const CAM_PRESETS = {
+      iso:      { pos: new THREE.Vector3(5.4, 3.6, 6.2),  look: new THREE.Vector3(0.2, 1.15, 0) },
+      side:     { pos: new THREE.Vector3(0.4, 1.5, 8.2),  look: new THREE.Vector3(0.4, 1.15, 0) },
+      impeller: { pos: new THREE.Vector3(3.4, 2.0, 2.7),  look: new THREE.Vector3(1.6, 1.15, 0) }
+    };
+    document.querySelectorAll('[data-cam]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const p = CAM_PRESETS[btn.getAttribute('data-cam')];
+        sim.camTargetPos = p.pos.clone();
+        sim.camTargetLook = p.look.clone();
+      });
+    });
+
+    // Raycasting click-to-inspect
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let downX = 0, downY = 0;
+
+    renderer.domElement.addEventListener('pointerdown', (e) => { downX = e.clientX; downY = e.clientY; });
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      if (Math.hypot(e.clientX - downX, e.clientY - downY) > 6) return;
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(clickableMeshes, false);
+      if (hits.length > 0) {
+        const grp = hits[0].object.userData.partGroup;
+        const info = grp.userData.info;
+        sim.selectedPart = grp;
+        document.getElementById('partTitle').textContent = info.title;
+        document.getElementById('partMeta').textContent = info.meta;
+        document.getElementById('partMat').textContent = info.mat;
+        document.getElementById('partOrder').textContent = info.order;
+        document.getElementById('partTol').textContent = info.tol;
+        document.getElementById('partMaint').textContent = info.maint;
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    const timer = new THREE.Timer();
+    timer.connect(document);
+
+    let elapsed = 0;
+    renderer.setAnimationLoop(() => {
+      timer.update();
+      const dt = Math.min(Math.max(timer.getDelta(), 0), 0.1);
+      elapsed += dt;
+
+      // Smoothly interpolate exploded assembly positions
+      sim.explodeCurrent += (sim.explodeTarget - sim.explodeCurrent) * Math.min(1, dt * 8);
+      for (const grp of assemblyParts) {
+        grp.position.copy(grp.userData.basePos).addScaledVector(grp.userData.explodeVec, sim.explodeCurrent);
+      }
+
+      // Spin impeller & shaft according to operating mode
+      const m = MODES[sim.mode];
+      impellerSpin.rotation.x += m.radSec * dt;
+      shaftGroup.children[0].rotation.x += m.radSec * dt;
+
+      // Thermal overload glow on motor housing
+      if (sim.mode === 'overload') {
+        const pulse = 0.25 + 0.18 * Math.sin(elapsed * 6.5);
+        matMotor.emissive.setRGB(pulse, pulse * 0.22, 0.04);
+      } else {
+        matMotor.emissive.setRGB(0, 0, 0);
+      }
+
+      // Animate fluid stream particles when pump is assembled & running
+      const flowSpeed = sim.mode === 'idle' ? 0 : (sim.mode === 'overload' ? 0.95 : 0.48);
+      flowMesh.visible = sim.mode !== 'idle' && sim.explodeCurrent < 0.25;
+      if (flowMesh.visible) {
+        for (let i = 0; i < PARTICLE_COUNT; i++) {
+          flowPhase[i] = (flowPhase[i] + flowSpeed * dt) % 1;
+          const t = flowPhase[i];
+          const jitter = Math.sin(i * 12.7 + elapsed * 4) * 0.08;
+          if (t < 0.35) {
+            // Intake pipe straight flow into eye of impeller
+            const u = t / 0.35;
+            dummy.position.set(3.2 - u * 1.6, 1.15 + jitter * 0.6, Math.cos(i * 5.3) * 0.11);
+          } else if (t < 0.65) {
+            // Spiral inside volute
+            const u = (t - 0.35) / 0.30;
+            const ang = u * Math.PI * 2.1 + i * 0.4;
+            const rad = 0.18 + u * 0.44;
+            dummy.position.set(1.62 + jitter * 0.5, 1.15 + Math.sin(ang) * rad, Math.cos(ang) * rad);
+          } else {
+            // Vertical pressurized discharge upward
+            const u = (t - 0.65) / 0.35;
+            dummy.position.set(1.62 + jitter * 0.7, 1.72 + u * 1.55, Math.sin(i * 3.1) * 0.12);
+          }
+          const s = 0.8 + 0.35 * Math.sin(t * Math.PI);
+          dummy.scale.setScalar(s);
+          dummy.updateMatrix();
+          flowMesh.setMatrixAt(i, dummy.matrix);
+        }
+        flowMesh.instanceMatrix.needsUpdate = true;
+      }
+
+      // Smooth preset camera transitions
+      if (sim.camTargetPos && sim.camTargetLook) {
+        camera.position.lerp(sim.camTargetPos, Math.min(1, dt * 6));
+        controls.target.lerp(sim.camTargetLook, Math.min(1, dt * 6));
+        if (camera.position.distanceTo(sim.camTargetPos) < 0.04) {
+          sim.camTargetPos = null;
+          sim.camTargetLook = null;
+        }
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+    });
+
+    applyModeUI();
+    Object.assign(window, { renderer, scene });
+  </script>
+</body>
+</html>
